@@ -6,13 +6,19 @@ plugins {
 }
 
 val localProperties = Properties().apply {
-    val file = rootProject.file("local.properties")
+    val file = rootProject.file("secrets.properties")
     if (file.exists()) {
         file.inputStream().use { load(it) }
     }
 }
 
-val tmdbApiKey = localProperties.getProperty("b5c41356701becb1637aefb2e8788eab", "")
+val tmdbApiKey: String =
+    localProperties.getProperty("TMDB_API_KEY", "").trim()
+
+require(tmdbApiKey.isNotBlank()) {
+    "TMDB API key is missing from secrets.properties"
+}
+
 android {
     namespace = "com.example.cinetrack"
 
@@ -28,7 +34,8 @@ android {
         versionName = "1.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
-        buildConfigField("String", "b5c41356701becb1637aefb2e8788eab", "\"$tmdbApiKey\"")
+
+        buildConfigField("String", "TMDB_API_KEY", "\"$tmdbApiKey\"")
     }
 
     buildTypes {
