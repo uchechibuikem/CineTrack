@@ -8,7 +8,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.viewmodel.compose.viewModel
-import com.example.cinetrack.ui.screens.DiscoverScreen
+import com.example.cinetrack.ui.navigation.CineTrackNavigation
 import com.example.cinetrack.ui.viewmodel.MovieViewModel
 
 class MainActivity : ComponentActivity() {
@@ -28,7 +28,7 @@ class MainActivity : ComponentActivity() {
             ) {
                 val movieViewModel: MovieViewModel = viewModel()
 
-                DiscoverScreen(
+                CineTrackNavigation(
                     viewModel = movieViewModel
                 )
             }
