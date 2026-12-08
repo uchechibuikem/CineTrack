@@ -20,7 +20,12 @@ import com.example.cinetrack.data.model.Movie
 @Composable
 fun MovieDetailsScreen(
     movie: Movie,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    isSaved: Boolean,
+    isWatched: Boolean,
+    onAddToWatchlist: () -> Unit,
+    onMarkWatched: () -> Unit,
+    onRemove: () -> Unit
 ) {
     val accent = Color(0xFFE50914)
 
@@ -70,6 +75,47 @@ fun MovieDetailsScreen(
                 text = movie.releaseDate.orEmpty().take(4),
                 color = Color.LightGray,
                 fontSize = 18.sp
+            )
+        }
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = {
+                if (isSaved && !isWatched) {
+                    onRemove()
+                } else {
+                    onAddToWatchlist()
+                }
+            },
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = accent,
+                contentColor = Color.White
+            )
+        ) {
+            Text(
+                if (isSaved && !isWatched)
+                    "Remove from Watchlist"
+                else if (isWatched)
+                    "Move to Watchlist"
+                else
+                    "Add to Watchlist"
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        OutlinedButton(
+            onClick = onMarkWatched,
+            enabled = !isWatched,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(
+                if (isWatched)
+                    "Already Watched"
+                else
+                    "Mark as Watched"
             )
         }
 

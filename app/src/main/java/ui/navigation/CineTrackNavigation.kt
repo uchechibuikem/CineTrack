@@ -6,16 +6,19 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel as composeViewModel
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import androidx.navigation.NavType
-import androidx.navigation.navArgument
 import com.example.cinetrack.ui.screens.DiscoverScreen
 import com.example.cinetrack.ui.screens.MovieDetailsScreen
 import com.example.cinetrack.ui.screens.PlaceholderScreen
+import com.example.cinetrack.ui.screens.SavedMoviesScreen
 import com.example.cinetrack.ui.viewmodel.MovieViewModel
+import com.example.cinetrack.ui.viewmodel.SavedMovieViewModel
 
 data class NavigationItem(
     val title: String,
@@ -26,6 +29,8 @@ data class NavigationItem(
 @Composable
 fun CineTrackNavigation(viewModel: MovieViewModel) {
 
+    val savedViewModel = composeViewModel<SavedMovieViewModel>()
+
     val navController = rememberNavController()
 
     val backStackEntry by
@@ -34,6 +39,15 @@ fun CineTrackNavigation(viewModel: MovieViewModel) {
     val currentRoute = backStackEntry?.destination?.route
 
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+
+    val watchlist by
+    savedViewModel.watchlist.collectAsStateWithLifecycle()
+
+    val history by
+    savedViewModel.history.collectAsStateWithLifecycle()
+
+    val savedMovies by
+    savedViewModel.savedMovies.collectAsStateWithLifecycle()
 
     val navigationItems = listOf(
         NavigationItem("Discover", "discover", "⌕"),
@@ -50,10 +64,8 @@ fun CineTrackNavigation(viewModel: MovieViewModel) {
                     containerColor = Color(0xFF1C1C24)
                 ) {
                     navigationItems.forEach { item ->
-
                         NavigationBarItem(
                             selected = currentRoute == item.route,
-
                             onClick = {
                                 navController.navigate(item.route) {
                                     popUpTo("discover") {
@@ -63,15 +75,12 @@ fun CineTrackNavigation(viewModel: MovieViewModel) {
                                     restoreState = true
                                 }
                             },
-
                             icon = {
                                 Text(item.symbol)
                             },
-
                             label = {
                                 Text(item.title)
                             },
-
                             colors = NavigationBarItemDefaults.colors(
                                 selectedIconColor = Color.White,
                                 selectedTextColor = Color(0xFFE50914),
@@ -112,36 +121,83 @@ fun CineTrackNavigation(viewModel: MovieViewModel) {
 
                 val movieId = entry.arguments?.getInt("movieId")
 
-                val movie = state.movies.find {
+                val savedMovie = savedMovies.find {
                     it.id == movieId
                 }
+
+                val movie = state.movies.find {
+                    it.id == movieId
+                } ?: savedMovie?.toMovie()
 
                 if (movie != null) {
                     MovieDetailsScreen(
                         movie = movie,
                         onBack = {
                             navController.popBackStack()
+                        },
+                        isSaved = savedMovie != null,
+                        isWatched = savedMovie?.isWatched == true,
+                        onAddToWatchlist = {
+                            savedViewModel.addToWatchlist(movie)
+                        },
+                        onMarkWatched = {
+                            savedViewModel.markAsWatched(movie)
+                        },
+                        onRemove = {
+                            savedViewModel.removeMovie(movie.id)
+                            navController.popBackStack()
                         }
                     )
                 } else {
-                    PlaceholderScreen(
-                        title = "Movie unavailable",
-                        description = "Return to Discover and select a movie."
-                    )
+                    Column {
+                        TextButton(
+                            onClick = {
+                                navController.popBackStack()
+                            }
+                        ) {
+                            Text("← Back")
+                        }
+
+                        PlaceholderScreen(
+                            title = "Movie unavailable",
+                            description = "Return and select another movie."
+                        )
+                    }
                 }
             }
 
             composable("watchlist") {
-                PlaceholderScreen(
+                SavedMoviesScreen(
                     title = "My Watchlist",
-                    description = "Your saved movies will appear here."
+                    movies = watchlist,
+                    isHistory = false,
+                    onMovieClick = { movie ->
+                        navController.navigate("details/${movie.id}")
+                    },
+                    onMarkWatched = { movie ->
+                        savedViewModel.markAsWatched(movie)
+                    },
+                    onRemove = { movieId ->
+                        savedViewModel.removeMovie(movieId)
+                    }
                 )
             }
 
             composable("history") {
-                PlaceholderScreen(
+                SavedMoviesScreen(
                     title = "Viewing History",
-                    description = "Your watched movies will appear here."
+                    movies = history,
+                    isHistory = true,
+                    onMovieClick = { movie ->
+                        navController.navigate("details/${movie.id}")
+                    },
+                    onMarkWatched = {},
+                    onRemove = { movieId ->
+                        savedViewModel.removeMovie(movieId)
+                    },
+                    onClearHistory = {
+                        savedViewModel.clearHistory()
+                    }
                 )
             }
 
