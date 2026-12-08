@@ -77,7 +77,9 @@ fun SavedMoviesScreen(
 
                     val movie = savedMovie.toMovie()
 
-                    Column {
+                    Column(
+                        modifier = Modifier.animateItem()
+                    ) {
                         MovieCard(
                             movie = movie,
                             onClick = { onMovieClick(movie) }

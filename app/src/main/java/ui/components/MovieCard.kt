@@ -1,5 +1,11 @@
 package com.example.cinetrack.ui.components
 
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
@@ -58,15 +64,21 @@ fun MovieCard(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                if (showRatings) {
-                    Text(
-                        text = "★ ${String.format("%.1f", movie.voteAverage)}",
-                        color = Color(0xFFFFC107),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp
-                    )
+                AnimatedVisibility(
+                    visible = showRatings,
+                    enter = fadeIn(tween(300)) + expandVertically(tween(300)),
+                    exit = fadeOut(tween(200)) + shrinkVertically(tween(200))
+                ) {
+                    Column {
+                        Text(
+                            text = "★ ${String.format("%.1f", movie.voteAverage)}",
+                            color = Color(0xFFFFC107),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 14.sp
+                        )
 
-                    Spacer(modifier = Modifier.height(4.dp))
+                        Spacer(modifier = Modifier.height(4.dp))
+                    }
                 }
 
                 Text(

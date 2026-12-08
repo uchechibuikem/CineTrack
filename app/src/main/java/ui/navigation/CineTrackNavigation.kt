@@ -1,5 +1,10 @@
 package com.example.cinetrack.ui.navigation
 
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -109,7 +114,27 @@ fun CineTrackNavigation(viewModel: MovieViewModel) {
         NavHost(
             navController = navController,
             startDestination = "discover",
-            modifier = Modifier.padding(paddingValues)
+            modifier = Modifier.padding(paddingValues),
+            enterTransition = {
+                fadeIn(animationSpec = tween(300)) +
+                        slideInHorizontally(
+                            initialOffsetX = { it / 5 },
+                            animationSpec = tween(300)
+                        )
+            },
+            exitTransition = {
+                fadeOut(animationSpec = tween(200))
+            },
+            popEnterTransition = {
+                fadeIn(animationSpec = tween(300))
+            },
+            popExitTransition = {
+                fadeOut(animationSpec = tween(200)) +
+                        slideOutHorizontally(
+                            targetOffsetX = { it / 5 },
+                            animationSpec = tween(300)
+                        )
+            }
         ) {
 
             composable("discover") {

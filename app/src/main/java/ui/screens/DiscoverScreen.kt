@@ -1,5 +1,7 @@
 package com.example.cinetrack.ui.screens
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -81,14 +83,22 @@ fun DiscoverScreen(
             horizontalArrangement = Arrangement.spacedBy(12.dp)
         ) {
             listOf("Popular", "Trending").forEach { category ->
+
+                val buttonColor by animateColorAsState(
+                    targetValue = if (state.category == category)
+                        accent
+                    else
+                        Color(0xFF252530),
+                    animationSpec = tween(300),
+                    label = "CategoryColor"
+                )
+
                 Button(
                     onClick = {
                         viewModel.loadMovies(category)
                     },
                     colors = ButtonDefaults.buttonColors(
-                        containerColor = if (
-                            state.category == category
-                        ) accent else Color(0xFF252530),
+                        containerColor = buttonColor,
                         contentColor = Color.White
                     )
                 ) {
