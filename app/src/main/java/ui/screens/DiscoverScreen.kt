@@ -21,7 +21,8 @@ import com.example.cinetrack.ui.viewmodel.MovieViewModel
 @Composable
 fun DiscoverScreen(
     viewModel: MovieViewModel,
-    onMovieClick: (Movie) -> Unit = {}
+    onMovieClick: (Movie) -> Unit = {},
+    showRatings: Boolean = true
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -183,7 +184,8 @@ fun DiscoverScreen(
                             movie = movie,
                             onClick = {
                                 onMovieClick(movie)
-                            }
+                            },
+                            showRatings = showRatings
                         )
                     }
                 }

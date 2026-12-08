@@ -19,7 +19,8 @@ import com.example.cinetrack.data.model.Movie
 @Composable
 fun MovieCard(
     movie: Movie,
-    onClick: () -> Unit = {}
+    onClick: () -> Unit = {},
+    showRatings: Boolean = true
 ) {
     Card(
         onClick = onClick,
@@ -57,13 +58,16 @@ fun MovieCard(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                Text(
-                    text = "★ ${String.format("%.1f", movie.voteAverage)}",
-                    color = Color(0xFFFFC107),
-                    fontWeight = FontWeight.Bold
-                )
+                if (showRatings) {
+                    Text(
+                        text = "★ ${String.format("%.1f", movie.voteAverage)}",
+                        color = Color(0xFFFFC107),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 14.sp
+                    )
 
-                Spacer(modifier = Modifier.height(4.dp))
+                    Spacer(modifier = Modifier.height(4.dp))
+                }
 
                 Text(
                     text = movie.releaseDate.orEmpty().take(4),

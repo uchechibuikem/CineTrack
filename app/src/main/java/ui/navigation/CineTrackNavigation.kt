@@ -35,6 +35,13 @@ fun CineTrackNavigation(viewModel: MovieViewModel) {
 
     val settingsViewModel = composeViewModel<SettingsViewModel>()
 
+    val settings by
+    settingsViewModel.settings.collectAsStateWithLifecycle()
+
+    LaunchedEffect(settings.defaultCategory) {
+        viewModel.loadMovies(settings.defaultCategory)
+    }
+
     val navController = rememberNavController()
 
     val backStackEntry by
@@ -108,6 +115,7 @@ fun CineTrackNavigation(viewModel: MovieViewModel) {
             composable("discover") {
                 DiscoverScreen(
                     viewModel = viewModel,
+                    showRatings = settings.showRatings,
                     onMovieClick = { movie ->
                         navController.navigate("details/${movie.id}")
                     }
