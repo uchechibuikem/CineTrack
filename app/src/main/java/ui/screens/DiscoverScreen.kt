@@ -6,6 +6,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -181,22 +184,62 @@ fun DiscoverScreen(
             }
 
             else -> {
-                LazyColumn(
-                    modifier = Modifier.weight(1f),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                    contentPadding = PaddingValues(bottom = 16.dp)
+                BoxWithConstraints(
+                    modifier = Modifier
+                        .weight(1f)
+                        .fillMaxWidth()
                 ) {
-                    items(
-                        items = state.movies,
-                        key = { it.id }
-                    ) { movie ->
-                        MovieCard(
-                            movie = movie,
-                            onClick = {
-                                onMovieClick(movie)
-                            },
-                            showRatings = showRatings
-                        )
+                    val columns = when {
+                        maxWidth >= 840.dp -> 3
+                        maxWidth >= 600.dp -> 2
+                        else -> 1
+                    }
+
+                    if (columns == 1) {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement =
+                                Arrangement.spacedBy(12.dp),
+                            contentPadding =
+                                PaddingValues(bottom = 16.dp)
+                        ) {
+                            items(
+                                items = state.movies,
+                                key = { it.id }
+                            ) { movie ->
+                                MovieCard(
+                                    movie = movie,
+                                    onClick = {
+                                        onMovieClick(movie)
+                                    },
+                                    showRatings = showRatings
+                                )
+                            }
+                        }
+                    } else {
+                        LazyVerticalGrid(
+                            columns = GridCells.Fixed(columns),
+                            modifier = Modifier.fillMaxSize(),
+                            horizontalArrangement =
+                                Arrangement.spacedBy(12.dp),
+                            verticalArrangement =
+                                Arrangement.spacedBy(12.dp),
+                            contentPadding =
+                                PaddingValues(bottom = 16.dp)
+                        ) {
+                            items(
+                                items = state.movies,
+                                key = { it.id }
+                            ) { movie ->
+                                MovieCard(
+                                    movie = movie,
+                                    onClick = {
+                                        onMovieClick(movie)
+                                    },
+                                    showRatings = showRatings
+                                )
+                            }
+                        }
                     }
                 }
             }
