@@ -19,6 +19,8 @@ import com.example.cinetrack.ui.screens.PlaceholderScreen
 import com.example.cinetrack.ui.screens.SavedMoviesScreen
 import com.example.cinetrack.ui.viewmodel.MovieViewModel
 import com.example.cinetrack.ui.viewmodel.SavedMovieViewModel
+import com.example.cinetrack.ui.screens.SettingsScreen
+import com.example.cinetrack.ui.viewmodel.SettingsViewModel
 
 data class NavigationItem(
     val title: String,
@@ -30,6 +32,8 @@ data class NavigationItem(
 fun CineTrackNavigation(viewModel: MovieViewModel) {
 
     val savedViewModel = composeViewModel<SavedMovieViewModel>()
+
+    val settingsViewModel = composeViewModel<SettingsViewModel>()
 
     val navController = rememberNavController()
 
@@ -202,10 +206,7 @@ fun CineTrackNavigation(viewModel: MovieViewModel) {
             }
 
             composable("settings") {
-                PlaceholderScreen(
-                    title = "Settings",
-                    description = "Personalise your CineTrack experience."
-                )
+                SettingsScreen(viewModel = settingsViewModel)
             }
         }
     }
